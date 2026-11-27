@@ -1,0 +1,13 @@
+{
+  "name": "saboteur-game",
+  "version": "1.0.0",
+  "description": "Landing page and interactive game for Saboteur",
+  "private": true,
+  "scripts": {
+    "deploy": "wrangler pages deploy . --project-name=saboteur",
+    "dev": "wrangler pages dev ."
+  },
+  "devDependencies": {
+    "wrangler": "^3.0.0"
+  }
+}

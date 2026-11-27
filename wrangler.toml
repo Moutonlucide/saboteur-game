@@ -1,0 +1,11 @@
+name = "saboteur-game"
+compatibility_date = "2026-11-27"
+pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "saboteur-game-db"
+database_id = ""
+
+[vars]
+ENVIRONMENT = "production"

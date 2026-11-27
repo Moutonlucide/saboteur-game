@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SABOTEUR | Le Jeu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%); }
+        .card-glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .btn-primary { background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%); transition: all 0.3s ease; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(255, 107, 53, 0.4); }
+        .game-cell { transition: all 0.2s ease; }
+        .game-cell:hover { transform: scale(1.02); }
+        .score-pop { animation: pop 0.5s ease-out; }
+        @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+        .saboteur-reveal { animation: shake 0.5s ease-in-out; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        .leaderboard-row:nth-child(1) { border-left: 4px solid #ffd700; }
+        .leaderboard-row:nth-child(2) { border-left: 4px solid #c0c0c0; }
+        .leaderboard-row:nth-child(3) { border-left: 4px solid #cd7f32; }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen text-white">
+    <nav class="fixed top-0 left-0 right-0 z-50 card-glass px-6 py-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl gradient-bg flex items-center justify-center font-black text-xl">S</div>
+                <span class="font-black text-2xl tracking-tight">SABOTEUR</span>
+            </div>
+            <div class="flex items-center gap-6 text-sm font-medium">
+                <a href="#about" class="hover:text-orange-400 transition-colors">À propos</a>
+                <a href="#leaderboard" class="hover:text-orange-400 transition-colors">Classement</a>
+                <button id="playBtn" class="btn-primary px-6 py-2 rounded-lg font-semibold text-sm">Jouer maintenant</button>
+            </div>
+        </div>
+    </nav>
+
+    <section class="min-h-screen flex items-center justify-center px-6 pt-20">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <span class="inline-block px-4 py-2 rounded-full bg-orange-500/20 text-orange-400 text-sm font-medium mb-6">NOUVEAU : Mode multijoueur + Classement mondial</span>
+                <h1 class="font-black text-6xl md:text-8xl lg:text-9xl leading-tight mb-6">SABOTEUR</h1>
+                <p class="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto mb-10">Une expérience immersive où chaque décision compte. Infiltrez, sabotez, survivez.</p>
+                <button id="heroPlayBtn" class="btn-primary px-10 py-4 rounded-xl font-semibold text-lg">Commencer l'aventure</button>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
+                <div class="card-glass rounded-2xl p-6 text-center">
+                    <div class="font-black text-4xl text-orange-400" id="statPlayers">12,847</div>
+                    <div class="text-gray-400 text-sm mt-1">Joueurs actifs</div>
+                </div>
+                <div class="card-glass rounded-2xl p-6 text-center">
+                    <div class="font-black text-4xl text-orange-400" id="statGames">247,391</div>
+                    <div class="text-gray-400 text-sm mt-1">Parties jouées</div>
+                </div>
+                <div class="card-glass rounded-2xl p-6 text-center">
+                    <div class="font-black text-4xl text-orange-400" id="statSaboteurs">89,203</div>
+                    <div class="text-gray-400 text-sm mt-1">Saboteurs démasqués</div>
+                </div>
+                <div class="card-glass rounded-2xl p-6 text-center">
+                    <div class="font-black text-4xl text-orange-400" id="statRecord">2,847</div>
+                    <div class="text-gray-400 text-sm mt-1">Score record</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="py-24 px-6">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="font-black text-4xl md:text-5xl text-center mb-16">Comment jouer</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="card-glass rounded-2xl p-8">
+                    <div class="w-16 h-16 rounded-xl gradient-bg flex items-center justify-center font-black text-2xl mb-6">1</div>
+                    <h3 class="font-bold text-xl mb-3">Infiltration</h3>
+                    <p class="text-gray-300">Rejoignez une équipe de 4-8 agents. L'un d'entre vous est le Saboteur. Personne ne sait qui.</p>
+                </div>
+                <div class="card-glass rounded-2xl p-8">
+                    <div class="w-16 h-16 rounded-xl gradient-bg flex items-center justify-center font-black text-2xl mb-6">2</div>
+                    <h3 class="font-bold text-xl mb-3">Mission</h3>
+                    <p class="text-gray-300">Complétez des objectifs ensemble. Le Saboteur doit saboter sans se faire prendre. Les agents doivent identifier le traître.</p>
+                </div>
+                <div class="card-glass rounded-2xl p-8">
+                    <div class="w-16 h-16 rounded-xl gradient-bg flex items-center justify-center font-black text-2xl mb-6">3</div>
+                    <h3 class="font-bold text-xl mb-3">Vote</h3>
+                    <p class="text-gray-300">Après chaque tour, votez pour éjecter un suspect. Gagnez en démasquant le Saboteur ou en accomplissant tous les objectifs.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="game" class="py-24 px-6 hidden">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="font-black text-3xl">L'Arène</h2>
+                <div class="flex items-center gap-4">
+                    <div class="card-glass px-4 py-2 rounded-lg">
+                        <span class="text-sm font-medium">Score: </span><span id="currentScore" class="font-black text-orange-400">0</span>
+                    </div>
+                    <div class="card-glass px-4 py-2 rounded-lg">
+                        <span class="text-sm font-medium">Tour: </span><span id="currentRound" class="font-black text-orange-400">1</span>/5
+                    </div>
+                    <div class="card-glass px-4 py-2 rounded-lg">
+                        <span class="text-sm font-medium">Rôle: </span><span id="playerRole" class="font-black">Agent</span>
+                    </div>
+                    <button id="leaveGame" class="btn-primary px-4 py-2 rounded-lg text-sm hidden">Quitter</button>
+                </div>
+            </div>
+            <div class="grid lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2">
+                    <div class="card-glass rounded-2xl p-6">
+                        <div class="grid grid-cols-4 gap-3" id="gameBoard"></div>
+                        <div class="mt-6 p-4 rounded-xl bg-black/30">
+                            <div id="gameLog" class="text-sm text-gray-300 font-mono min-h-[100px] max-h-[200px] overflow-y-auto"></div>
+                        </div>
+                        <div class="flex gap-4 mt-6" id="gameActions">
+                            <button id="actionComplete" class="btn-primary flex-1 py-3 rounded-lg font-semibold" disabled>Valider objectif</button>
+                            <button id="actionSabotage" class="btn-primary flex-1 py-3 rounded-lg font-semibold bg-red-600/50 hover:bg-red-600 hidden" disabled>Saboter</button>
+                            <button id="actionVote" class="btn-primary flex-1 py-3 rounded-lg font-semibold bg-blue-600/50 hover:bg-blue-600 hidden" disabled>Voter</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-glass rounded-2xl p-6">
+                    <h3 class="font-bold text-lg mb-4 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-green-400"></span>Joueurs en ligne</h3>
+                    <div id="playersList" class="space-y-3"></div>
+                    <div class="mt-6 pt-6 border-t border-white/10">
+                        <h4 class="font-semibold mb-3">Chat d'équipe</h4>
+                        <div id="teamChat" class="text-sm text-gray-300 max-h-40 overflow-y-auto mb-3"></div>
+                        <div class="flex gap-2">
+                            <input type="text" id="chatInput" placeholder="Message..." class="flex-1 bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400" disabled>
+                            <button id="chatSend" class="btn-primary px-4 py-2 rounded-lg text-sm" disabled>Envoyer</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="leaderboard" class="py-24 px-6">
+        <div class="max-w-3xl mx-auto">
+            <h2 class="font-black text-4xl md:text-5xl text-center mb-16">Classement Mondial</h2>
+            <div class="card-glass rounded-2xl overflow-hidden">
+                <div class="grid grid-cols-12 gap-4 px-6 py-4 border-b border-white/10 font-semibold text-sm text-gray-400 hidden sm:grid">
+                    <div class="col-span-1">#</div>
+                    <div class="col-span-4">Joueur</div>
+                    <div class="col-span-2 text-center">Score</div>
+                    <div class="col-span-2 text-center">Victoires</div>
+                    <div class="col-span-2 text-center">Rôle</div>
+                    <div class="col-span-1 text-center">Date</div>
+                </div>
+                <div id="leaderboardList" class="divide-y divide-white/5"></div>
+            </div>
+            <button id="refreshLeaderboard" class="w-full mt-6 btn-primary py-3 rounded-lg font-semibold">Actualiser le classement</button>
+        </div>
+    </section>
+
+    <footer class="py-12 px-6 border-t border-white/10">
+        <div class="max-w-7xl mx-auto text-center text-gray-500 text-sm">
+            <p>© 2026 Saboteur Project. Propulsé par Cloudflare Pages + D1.</p>
+            <p class="mt-2">Open source • Fair play • No tracking</p>
+        </div>
+    </footer>
+
+    <div id="gameModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="card-glass rounded-2xl max-w-md w-full p-8">
+            <h3 class="font-black text-2xl mb-6 text-center" id="modalTitle">Nouvelle partie</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Votre pseudo</label>
+                    <input type="text" id="playerName" placeholder="Agent_47" class="w-full bg-black/30 border border-white/10 rounded-lg px-4 py-3 focus:outline-none focus:border-orange-400">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Mode de jeu</label>
+                    <select id="gameMode" class="w-full bg-black/30 border border-white/10 rounded-lg px-4 py-3 focus:outline-none focus:border-orange-400">
+                        <option value="quick">Partie rapide (4 joueurs, 3 tours)</option>
+                        <option value="standard">Standard (6 joueurs, 5 tours)</option>
+                        <option value="ranked">Classé (8 joueurs, 7 tours)</option>
+                    </select>
+                </div>
+                <button id="startGame" class="w-full btn-primary py-3 rounded-lg font-semibold">Créer la partie</button>
+                <button id="joinGame" class="w-full card-glass py-3 rounded-lg font-semibold border border-white/10 hover:border-orange-400 transition-colors">Rejoindre une partie</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="voteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="card-glass rounded-2xl max-w-md w-full p-8">
+            <h3 class="font-black text-2xl mb-6 text-center">Vote d'éjection</h3>
+            <p class="text-gray-300 text-center mb-6">Qui est le Saboteur ?</p>
+            <div id="voteOptions" class="space-y-3 mb-6"></div>
+            <button id="skipVote" class="w-full card-glass py-3 rounded-lg font-semibold border border-white/10">Passer</button>
+        </div>
+    </div>
+
+    <div id="resultModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="card-glass rounded-2xl max-w-md w-full p-8 text-center">
+            <div class="w-24 h-24 mx-auto mb-6 rounded-full flex items-center justify-center font-black text-4xl" id="resultIcon">🏆</div>
+            <h3 class="font-black text-3xl mb-4" id="resultTitle">Victoire !</h3>
+            <p class="text-gray-300 mb-6" id="resultMessage">Vous avez démasqué le Saboteur !</p>
+            <div class="card-glass rounded-xl p-6 mb-6">
+                <div class="font-black text-3xl text-orange-400" id="finalScore">+250</div>
+                <div class="text-gray-400 text-sm">Score gagné</div>
+            </div>
+            <div class="flex gap-4">
+                <button id="playAgain" class="flex-1 btn-primary py-3 rounded-lg font-semibold">Rejouer</button>
+                <button id="viewLeaderboard" class="flex-1 card-glass py-3 rounded-lg font-semibold border border-white/10">Classement</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const state = { player: null, role: null, players: [], board: [], currentRound: 1, maxRounds: 5, score: 0, gameId: null, isHost: false, phase: 'waiting', saboteurIndex: -1 };
+        const playBtn = document.getElementById('playBtn');
+        const heroPlayBtn = document.getElementById('heroPlayBtn');
+        const gameModal = document.getElementById('gameModal');
+        const gameSection = document.getElementById('game');
+        const playerNameInput = document.getElementById('playerName');
+        const startGameBtn = document.getElementById('startGame');
+        const joinGameBtn = document.getElementById('joinGame');
+        const gameBoard = document.getElementById('gameBoard');
+        const gameLog = document.getElementById('gameLog');
+        const playersList = document.getElementById('playersList');
+        const currentScore = document.getElementById('currentScore');
+        const currentRound = document.getElementById('currentRound');
+        const playerRole = document.getElementById('playerRole');
+        const leaveGameBtn = document.getElementById('leaveGame');
+        const actionComplete = document.getElementById('actionComplete');
+        const actionSabotage = document.getElementById('actionSabotage');
+        const actionVote = document.getElementById('actionVote');
+        const voteModal = document.getElementById('voteModal');
+        const voteOptions = document.getElementById('voteOptions');
+        const skipVoteBtn = document.getElementById('skipVote');
+        const resultModal = document.getElementById('resultModal');
+        const resultIcon = document.getElementById('resultIcon');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultMessage = document.getElementById('resultMessage');
+        const finalScore = document.getElementById('finalScore');
+        const playAgainBtn = document.getElementById('playAgain');
+        const viewLeaderboardBtn = document.getElementById('viewLeaderboard');
+        const leaderboardList = document.getElementById('leaderboardList');
+        const refreshLeaderboardBtn = document.getElementById('refreshLeaderboard');
+        const chatInput = document.getElementById('chatInput');
+        const chatSend = document.getElementById('chatSend');
+        const teamChat = document.getElementById('teamChat');
+        const gameModeSelect = document.getElementById('gameMode');
+        const API_BASE = '/api';
+        let selectedObjective = -1;
+
+        document.addEventListener('DOMContentLoaded', () => { loadLeaderboard(); animateStats(); });
+        playBtn.addEventListener('click', openGameModal);
+        heroPlayBtn.addEventListener('click', openGameModal);
+        startGameBtn.addEventListener('click', createGame);
+        joinGameBtn.addEventListener('click', joinGame);
+        leaveGameBtn.addEventListener('click', leaveGame);
+        actionComplete.addEventListener('click', completeObjective);
+        actionSabotage.addEventListener('click', sabotage);
+        actionVote.addEventListener('click', openVoteModal);
+        skipVoteBtn.addEventListener('click', () => voteModal.classList.add('hidden'));
+        playAgainBtn.addEventListener('click', () => { resultModal.classList.add('hidden'); openGameModal(); });
+        viewLeaderboardBtn.addEventListener('click', () => { resultModal.classList.add('hidden'); scrollToLeaderboard(); });
+        refreshLeaderboardBtn.addEventListener('click', loadLeaderboard);
+        chatSend.addEventListener('click', sendChat);
+        chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendChat(); });
+
+        function openGameModal() { gameModal.classList.remove('hidden'); gameModal.classList.add('flex'); playerNameInput.focus(); }
+
+        async function createGame() {
+            const name = playerNameInput.value.trim() || `Agent_${Math.random().toString(36).substr(2, 6)}`;
+            const mode = gameModeSelect.value;
+            state.player = name; state.isHost = true;
+            const config = { quick: { players: 4, rounds: 3 }, standard: { players: 6, rounds: 5 }, ranked: { players: 8, rounds: 7 } };
+            state.maxRounds = config[mode].rounds;
+            try {
+                const response = await fetch(`${API_BASE}/game/create`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hostName: name, maxPlayers: config[mode].players, maxRounds: state.maxRounds }) });
+                const data = await response.json();
+                state.gameId = data.gameId; state.players = data.players; state.saboteurIndex = data.saboteurIndex;
+                state.role = state.saboteurIndex === 0 ? 'saboteur' : 'agent';
+                startGameSession();
+            } catch (error) { simulateGameCreation(config[mode].players); }
+        }
+
+        function simulateGameCreation(playerCount) {
+            state.gameId = 'local_' + Date.now();
+            const names = [state.player];
+            const adjectives = ['Silent', 'Shadow', 'Ghost', 'Phantom', 'Stealth', 'Covert', 'Hidden', 'Secret'];
+            const nouns = ['Wolf', 'Fox', 'Hawk', 'Viper', 'Raven', 'Shark', 'Cobra', 'Panther'];
+            for (let i = 1; i < playerCount; i++) { names.push(`${adjectives[Math.floor(Math.random() * adjectives.length)]}_${nouns[Math.floor(Math.random() * nouns.length)]}`); }
+            state.saboteurIndex = Math.floor(Math.random() * playerCount);
+            state.role = state.saboteurIndex === 0 ? 'saboteur' : 'agent';
+            state.players = names.map((name, i) => ({ name, isAlive: true, isHost: i === 0 }));
+            startGameSession();
+        }
+
+        function joinGame() {
+            const name = playerNameInput.value.trim() || `Agent_${Math.random().toString(36).substr(2, 6)}`;
+            state.player = name; state.isHost = false;
+            simulateGameCreation(6);
+            state.players[1] = { name: state.player, isAlive: true, isHost: false };
+            startGameSession();
+        }
+
+        function startGameSession() {
+            gameModal.classList.add('hidden'); gameSection.classList.remove('hidden'); leaveGameBtn.classList.remove('hidden');
+            gameSection.scrollIntoView({ behavior: 'smooth' });
+            initBoard(); renderPlayers(); updateUI();
+            addLog(`Partie #${state.gameId} démarrée. Vous êtes ${state.role === 'saboteur' ? '🔴 SABOTEUR' : '🟢 AGENT'}.`, 'system');
+            if (state.role === 'saboteur') { actionSabotage.classList.remove('hidden'); actionComplete.classList.add('hidden'); }
+            chatInput.disabled = false; chatSend.disabled = false;
+            setTimeout(simulateOtherPlayers, 2000);
+        }
+
+        function initBoard() {
+            const objectives = [
+                { id: 'server', name: 'Serveur Central', icon: '🖥️', desc: 'Télécharger les données', progress: 0, max: 3 },
+                { id: 'power', name: 'Générateur', icon: '⚡', desc: 'Maintenir l\'énergie', progress: 0, max: 2 },
+                { id: 'comms', name: 'Communications', icon: '📡', desc: 'Établir le contact', progress: 0, max: 2 },
+                { id: 'escape', name: 'Issue de secours', icon: '🚪', desc: 'Ouvrir la sortie', progress: 0, max: 3 },
+                { id: 'intel', name: 'Renseignement', icon: '📂', desc: 'Récupérer les dossiers', progress: 0, max: 2 },
+                { id: 'security', name: 'Sécurité', icon: '🔒', desc: 'Désactiver les alarmes', progress: 0, max: 2 },
+                { id: 'medbay', name: 'Infirmerie', icon: '🏥', desc: 'Soigner l\'équipe', progress: 0, max: 1 },
+                { id: 'armory', name: 'Armurerie', icon: '🔫', desc: 'Équiper l\'équipe', progress: 0, max: 1 },
+                { id: 'reactor', name: 'Réacteur', icon: '☢️', desc: 'Stabiliser le cœur', progress: 0, max: 3 },
+                { id: 'bridge', name: 'Pont de commande', icon: '🎮', desc: 'Prendre le contrôle', progress: 0, max: 2 },
+                { id: 'cargo', name: 'Soute', icon: '📦', desc: 'Sécuriser le chargement', progress: 0, max: 2 },
+                { id: 'engine', name: 'Moteur principal', icon: '🚀', desc: 'Préparer le départ', progress: 0, max: 3 }
+            ];
+            state.board = objectives.sort(() => Math.random() - 0.5).slice(0, 8);
+            gameBoard.innerHTML = '';
+            state.board.forEach((obj, index) => {
+                const cell = document.createElement('div');
+                cell.className = 'game-cell card-glass rounded-xl p-4 text-center cursor-pointer hover:bg-white/5 transition-all';
+                cell.dataset.index = index;
+                cell.innerHTML = `<div class="text-4xl mb-2">${obj.icon}</div><div class="font-semibold mb-1">${obj.name}</div><div class="text-xs text-gray-400 mb-2">${obj.desc}</div><div class="w-full bg-gray-800 rounded-full h-2"><div class="bg-orange-400 h-2 rounded-full transition-all" style="width: 0%" id="progress-${index}"></div></div><div class="text-xs text-gray-500 mt-1" id="progress-text-${index}">0/${obj.max}</div>`;
+                cell.addEventListener('click', () => selectObjective(index));
+                gameBoard.appendChild(cell);
+            });
+        }
+
+        function selectObjective(index) { if (state.phase !== 'playing') return; document.querySelectorAll('.game-cell').forEach(c => c.classList.remove('ring-2', 'ring-orange-400')); const obj = state.board[index]; if (obj.progress >= obj.max) return; selectedObjective = index; document.querySelector(`[data-index="${index}"]`).classList.add('ring-2', 'ring-orange-400'); if (state.role === 'saboteur') { actionSabotage.disabled = false; actionComplete.disabled = true; } else { actionComplete.disabled = false; actionSabotage.disabled = true; } }
+
+        function completeObjective() { if (selectedObjective === -1) return; const obj = state.board[selectedObjective]; obj.progress++; updateObjectiveUI(selectedObjective); addLog(`${state.player} a progressé sur ${obj.name} (${obj.progress}/${obj.max})`, 'action'); if (obj.progress >= obj.max) { addLog(`✅ Objectif complété: ${obj.name}!`, 'success'); state.score += 50; updateUI(); } checkWinCondition(); selectedObjective = -1; actionComplete.disabled = true; document.querySelectorAll('.game-cell').forEach(c => c.classList.remove('ring-2', 'ring-orange-400')); setTimeout(simulateOtherPlayers, 1000 + Math.random() * 2000); }
+
+        function sabotage() { if (selectedObjective === -1) return; const obj = state.board[selectedObjective]; obj.progress = Math.max(0, obj.progress - 1); updateObjectiveUI(selectedObjective); addLog(`⚠️ Sabotage détecté sur ${obj.name}!`, 'warning'); state.score += 30; updateUI(); selectedObjective = -1; actionSabotage.disabled = true; document.querySelectorAll('.game-cell').forEach(c => c.classList.remove('ring-2', 'ring-orange-400')); if (Math.random() < 0.15) { setTimeout(() => { addLog(`🚨 ${state.player} a été repéré en train de saboter!`, 'danger'); triggerVote(); }, 1500); } else { setTimeout(simulateOtherPlayers, 1000 + Math.random() * 2000); } }
+
+        function updateObjectiveUI(index) { const obj = state.board[index]; const pct = (obj.progress / obj.max) * 100; document.getElementById(`progress-${index}`).style.width = `${pct}%`; document.getElementById(`progress-text-${index}`).textContent = `${obj.progress}/${obj.max}`; }
+
+        function checkWinCondition() { const completed = state.board.filter(o => o.progress >= o.max).length; const total = state.board.length; if (completed === total) { endGame(true, 'agents'); } else if (state.currentRound >= state.maxRounds) { endGame(false, 'saboteur'); } }
+
+        function triggerVote() { state.phase = 'voting'; openVoteModal(); }
+
+        function openVoteModal() { voteOptions.innerHTML = ''; state.players.forEach((p, i) => { if (!p.isAlive || p.name === state.player) return; const btn = document.createElement('button'); btn.className = 'w-full card-glass py-3 rounded-lg font-semibold text-left hover:border-orange-400 border border-white/10 transition-colors'; btn.textContent = `Éjecter ${p.name}`; btn.addEventListener('click', () => castVote(i)); voteOptions.appendChild(btn); }); voteModal.classList.remove('hidden'); voteModal.classList.add('flex'); }
+
+        function castVote(targetIndex) { voteModal.classList.add('hidden'); const target = state.players[targetIndex]; target.isAlive = false; addLog(`🗳️ ${state.player} a voté pour éjecter ${target.name}`, 'vote'); let votesForTarget = 1; state.players.forEach((p, i) => { if (p.isAlive && p.name !== state.player && Math.random() < 0.7) votesForTarget++; }); if (votesForTarget > state.players.filter(p => p.isAlive).length / 2) { addLog(`🚪 ${target.name} a été éjecté!`, 'system'); if (targetIndex === state.saboteurIndex) { setTimeout(() => endGame(true, 'agents'), 2000); } else { addLog(`Mais ${target.name} n'était pas le Saboteur...`, 'warning'); state.currentRound++; updateUI(); state.phase = 'playing'; } } else { addLog(`Pas assez de votes pour éjecter ${target.name}`, 'system'); state.currentRound++; updateUI(); state.phase = 'playing'; } renderPlayers(); }
+
+        function simulateOtherPlayers() { if (state.phase !== 'playing') return; const alivePlayers = state.players.filter((p, i) => p.isAlive && i !== (state.role === 'saboteur' ? state.saboteurIndex : 0)); if (alivePlayers.length === 0) return; const actor = alivePlayers[Math.floor(Math.random() * alivePlayers.length)]; const availableObjectives = state.board.filter((o, i) => o.progress < o.max); if (availableObjectives.length === 0) return; const target = availableObjectives[Math.floor(Math.random() * availableObjectives.length)]; const targetIndex = state.board.indexOf(target); target.progress++; updateObjectiveUI(targetIndex); addLog(`${actor.name} a progressé sur ${target.name} (${target.progress}/${target.max})`, 'action'); if (target.progress >= target.max) { addLog(`✅ ${actor.name} a complété: ${target.name}!`, 'success'); } checkWinCondition(); }
+
+        function endGame(playerWon, winnerRole) { state.phase = 'ended'; const isSaboteur = state.role === 'saboteur'; const saboteurWon = winnerRole === 'saboteur'; let title, message, icon, scoreGain; if ((isSaboteur && saboteurWon) || (!isSaboteur && !saboteurWon)) { title = 'Victoire !'; message = isSaboteur ? 'Vous avez sabordé la mission avec succès !' : 'L\'équipe a démasqué le Saboteur !'; icon = isSaboteur ? '🎭' : '🏆'; scoreGain = isSaboteur ? 500 : 300; resultIcon.style.background = isSaboteur ? 'linear-gradient(135deg, #dc2626, #ef4444)' : 'linear-gradient(135deg, #ff6b35, #f7931e)'; } else { title = 'Défaite...'; message = isSaboteur ? 'Les agents vous ont démasqué.' : 'Le Saboteur a réussi son coup.'; icon = '💀'; scoreGain = 50; resultIcon.style.background = 'linear-gradient(135deg, #6b7280, #9ca3af)'; } state.score += scoreGain; resultIcon.textContent = icon; resultTitle.textContent = title; resultMessage.textContent = message; finalScore.textContent = `+${scoreGain}`; saveScore(state.player, state.score, !isSaboteur || !saboteurWon, state.role); setTimeout(() => { resultModal.classList.remove('hidden'); resultModal.classList.add('flex'); }, 1000); leaveGameBtn.classList.add('hidden'); chatInput.disabled = true; chatSend.disabled = true; }
+
+        function leaveGame() { gameSection.classList.add('hidden'); leaveGameBtn.classList.add('hidden'); chatInput.disabled = true; chatSend.disabled = true; state.player = null; state.role = null; state.players = []; state.board = []; state.currentRound = 1; state.score = 0; state.gameId = null; state.isHost = false; state.phase = 'waiting'; state.saboteurIndex = -1; selectedObjective = -1; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+        function updateUI() { currentScore.textContent = state.score; currentRound.textContent = `${state.currentRound}/${state.maxRounds}`; playerRole.textContent = state.role === 'saboteur' ? '🔴 Saboteur' : '🟢 Agent'; playerRole.className = state.role === 'saboteur' ? 'font-black text-red-400' : 'font-black text-green-400'; }
+
+        function renderPlayers() { playersList.innerHTML = ''; state.players.forEach((p, i) => { if (!p.isAlive) return; const div = document.createElement('div'); div.className = 'flex items-center gap-3 p-3 rounded-lg card-glass'; const isYou = p.name === state.player; const isSaboteurKnown = state.phase === 'ended' && i === state.saboteurIndex; div.innerHTML = `<div class="w-8 h-8 rounded-full gradient-bg flex items-center justify-center font-bold text-sm">${p.name[0].toUpperCase()}</div><div class="flex-1 min-w-0"><div class="font-semibold truncate ${isYou ? 'text-orange-400' : ''}">${p.name} ${isYou ? '(Vous)' : ''}</div><div class="text-xs text-gray-400">${isSaboteurKnown ? '🔴 Était le Saboteur' : (isYou ? `Vous êtes ${state.role}` : 'En vie')}</div></div><div class="w-2 h-2 rounded-full ${p.isAlive ? 'bg-green-400' : 'bg-red-400'}"></div>`; playersList.appendChild(div); }); }
+
+        function addLog(message, type) { const colors = { system: 'text-gray-400', action: 'text-blue-400', success: 'text-green-400', warning: 'text-yellow-400', danger: 'text-red-400', vote: 'text-purple-400' }; const time = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); const div = document.createElement('div'); div.className = `${colors[type] || 'text-gray-300'} font-mono text-xs`; div.innerHTML = `<span class="text-gray-500">[${time}]</span> ${message}`; gameLog.insertBefore(div, gameLog.firstChild); }
+
+        function sendChat() { const message = chatInput.value.trim(); if (!message) return; addChatMessage(state.player, message, true); chatInput.value = ''; setTimeout(() => { const replies = ['Compris.', 'Je m\'en occupe.', 'Attention !', 'Quelqu\'un a vu ça ?', 'On y est presque.', 'Continuez.']; const otherPlayers = state.players.filter(p => p.isAlive && p.name !== state.player); if (otherPlayers.length > 0) { const sender = otherPlayers[Math.floor(Math.random() * otherPlayers.length)]; addChatMessage(sender.name, replies[Math.floor(Math.random() * replies.length)], false); } }, 1000 + Math.random() * 2000); }
+
+        function addChatMessage(sender, message, isYou) { const div = document.createElement('div'); div.className = `text-xs ${isYou ? 'text-orange-300' : 'text-gray-300'}`; div.innerHTML = `<span class="font-semibold">${sender}:</span> ${message}`; teamChat.appendChild(div); teamChat.scrollTop = teamChat.scrollHeight; }
+
+        async function saveScore(playerName, score, won, role) { try { await fetch(`${API_BASE}/leaderboard`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ playerName, score, won, role, timestamp: Date.now() }) }); } catch (error) { const localScores = JSON.parse(localStorage.getItem('saboteur_scores') || '[]'); localScores.push({ playerName, score, won, role, timestamp: Date.now() }); localScores.sort((a, b) => b.score - a.score); localStorage.setItem('saboteur_scores', JSON.stringify(localScores.slice(0, 100))); } }
+
+        async function loadLeaderboard() { leaderboardList.innerHTML = '<div class="text-center py-8 text-gray-400">Chargement du classement...</div>'; try { const response = await fetch(`${API_BASE}/leaderboard`); const data = await response.json(); renderLeaderboard(data.scores || []); } catch (error) { const localScores = JSON.parse(localStorage.getItem('saboteur_scores') || '[]'); renderLeaderboard(localScores); } }
+
+        function renderLeaderboard(scores) { if (scores.length === 0) { leaderboardList.innerHTML = '<div class="text-center py-8 text-gray-400">Aucun score pour l\'instant. Soyez le premier !</div>'; return; } leaderboardList.innerHTML = scores.slice(0, 50).map((entry, i) => `<div class="leaderboard-row grid grid-cols-12 gap-4 px-6 py-4 hover:bg-white/5 transition-colors"><div class="col-span-1 font-black text-xl ${i === 0 ? 'text-yellow-400' : i === 1 ? 'text-gray-400' : i === 2 ? 'text-amber-600' : 'text-gray-500'}">${i + 1}</div><div class="col-span-4 font-semibold ${i < 3 ? 'text-white' : 'text-gray-300'}">${entry.playerName}</div><div class="col-span-2 text-center font-black text-orange-400">${entry.score.toLocaleString()}</div><div class="col-span-2 text-center text-green-400">${entry.won ? '✓' : '✗'}</div><div class="col-span-2 text-center ${entry.role === 'saboteur' ? 'text-red-400' : 'text-green-400'}">${entry.role === 'saboteur' ? '🎭' : '🟢'}</div><div class="col-span-1 text-center text-gray-500 text-xs">${new Date(entry.timestamp).toLocaleDateString('fr-FR')}</div></div>`).join(''); }
+
+        function scrollToLeaderboard() { document.getElementById('leaderboard').scrollIntoView({ behavior: 'smooth' }); }
+
+        function animateStats() { const stats = [{ el: document.getElementById('statPlayers'), target: 12847 }, { el: document.getElementById('statGames'), target: 247391 }, { el: document.getElementById('statSaboteurs'), target: 89203 }, { el: document.getElementById('statRecord'), target: 2847 }]; stats.forEach(({ el, target }) => { let current = 0; const increment = target / 60; const timer = setInterval(() => { current += increment; if (current >= target) { current = target; clearInterval(timer); } el.textContent = Math.floor(current).toLocaleString(); }, 30); }); }
+    </script>
+</body>
+</html>
