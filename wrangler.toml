@@ -5,7 +5,7 @@ pages_build_output_dir = "."
 [[d1_databases]]
 binding = "DB"
 database_name = "saboteur-game-db"
-database_id = ""
+database_id = "d69c880a-ff55-424a-adb0-e9de7563409a"
 
 [vars]
 ENVIRONMENT = "production"
